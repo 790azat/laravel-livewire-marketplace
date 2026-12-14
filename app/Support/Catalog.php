@@ -50,6 +50,29 @@ class Catalog
         ]);
     }
 
+    /** Products whose name, description, seller or category contains the term. */
+    public static function search(string $term): Collection
+    {
+        $term = trim($term);
+
+        return self::all()->filter(fn ($p) => mb_stripos(
+            $p['name'].' '.$p['description'].' '.$p['seller'].' '.$p['category_name'], $term
+        ) !== false)->values();
+    }
+
+    /** Wraps occurrences of the term in <mark>, escaping everything else. */
+    public static function highlight(string $text, string $term): string
+    {
+        if ($term === '') {
+            return e($text);
+        }
+        $parts = preg_split('/('.preg_quote($term, '/').')/iu', $text, -1, PREG_SPLIT_DELIM_CAPTURE);
+
+        return collect($parts)->map(fn ($part, $i) => $i % 2
+            ? '<mark class="bg-brand-100 text-brand-700 rounded px-0.5">'.e($part).'</mark>'
+            : e($part))->implode('');
+    }
+
     public static function find(int $id): ?array
     {
         return self::all()->firstWhere('id', $id);

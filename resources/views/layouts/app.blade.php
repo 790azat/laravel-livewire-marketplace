@@ -55,14 +55,7 @@
                 <span class="font-display text-lg tracking-tight hidden sm:block">Мини<span class="text-brand-600">Маркет</span></span>
             </a>
 
-            <form action="{{ route('home') }}" method="GET" class="flex-1 max-w-2xl">
-                <label class="relative block">
-                    <svg class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-zinc-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="m20 20-3.5-3.5"/></svg>
-                    <input name="q" value="{{ request('q') }}" placeholder="Искать товары, бренды и продавцов"
-                           class="w-full h-11 rounded-2xl bg-zinc-100 border border-transparent pl-12 pr-24 text-sm placeholder:text-zinc-400 focus:bg-white focus:border-brand-400 focus:ring-4 focus:ring-brand-100 outline-none transition">
-                    <button class="absolute right-1.5 top-1/2 -translate-y-1/2 h-8 px-4 rounded-xl bg-zinc-900 text-white text-xs font-semibold hover:bg-brand-600 transition">Найти</button>
-                </label>
-            </form>
+            <livewire:header-search />
 
             <nav class="flex items-center gap-1 sm:gap-2 shrink-0">
                 <a href="{{ route('home') }}" wire:navigate class="hidden md:inline-flex items-center gap-2 h-11 px-3 rounded-xl text-sm font-medium text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100 transition">

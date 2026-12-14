@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Livewire\CartPage;
+use App\Livewire\HeaderSearch;
 use App\Livewire\ProductCatalog;
 use App\Livewire\ProductShow;
 use App\Support\Cart;
@@ -28,6 +29,16 @@ class MarketplaceTest extends TestCase
             ->set('category', '')->set('onlySale', true)->assertDontSee('Умные часы')
             ->call('resetFilters')
             ->set('maxPrice', 1000)->assertSee('Спортивная бутылка')->assertDontSee('Худи оверсайз');
+    }
+
+    public function test_header_live_search(): void
+    {
+        Livewire::test(HeaderSearch::class)
+            ->assertDontSee('Все результаты')
+            ->set('query', 'книг')
+            ->assertSee('Чистый код')->assertSee('Laravel на практике')->assertSee('Книги')
+            ->assertSee('Все результаты: 2 товара')->assertDontSee('Худи оверсайз')
+            ->set('query', 'zzz')->assertSee('Ничего не нашлось');
     }
 
     public function test_cart_flow(): void
