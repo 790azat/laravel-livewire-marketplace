@@ -49,7 +49,7 @@
                                :class="active === {{ $loop->index }} ? 'bg-zinc-100' : ''"
                                x-on:mouseenter="active = {{ $loop->index }}"
                                class="flex items-center gap-3 rounded-2xl px-3 py-2 text-sm hover:bg-zinc-100">
-                                <span class="grid h-8 w-8 place-items-center rounded-xl bg-zinc-100">{{ \App\Support\Catalog::CATEGORY_ICONS[$key] }}</span>
+                                <span class="grid h-8 w-8 place-items-center rounded-xl bg-zinc-100">{{ \App\Support\Catalog::icons()[$key] ?? "" }}</span>
                                 <span>{!! \App\Support\Catalog::highlight($label, $term) !!}</span>
                             </a>
                         @endforeach

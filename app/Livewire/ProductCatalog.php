@@ -55,8 +55,8 @@ class ProductCatalog extends Component
 
         return view('livewire.product-catalog', [
             'products' => $products->values(),
-            'categories' => Catalog::CATEGORIES,
-            'icons' => Catalog::CATEGORY_ICONS,
+            'categories' => Catalog::categories(),
+            'icons' => Catalog::icons(),
             'counts' => Catalog::all()->countBy('category'),
             'priceCeiling' => (int) (ceil(Catalog::all()->max('price') / 1000) * 1000),
             'hasFilters' => $this->search !== '' || $this->category !== '' || $this->onlySale || $this->maxPrice > 0,

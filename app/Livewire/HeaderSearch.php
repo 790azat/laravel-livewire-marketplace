@@ -26,7 +26,7 @@ class HeaderSearch extends Component
             'term' => $term,
             'results' => $matches->take(6)->values(),
             'total' => $matches->count(),
-            'categories' => $term === '' ? collect() : collect(Catalog::CATEGORIES)
+            'categories' => $term === '' ? collect() : collect(Catalog::categories())
                 ->filter(fn ($label) => mb_stripos($label, $term) !== false),
         ]);
     }

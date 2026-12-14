@@ -103,7 +103,7 @@
         <div class="border-t border-white/10">
             <div class="max-w-7xl mx-auto px-4 py-6 text-xs flex flex-col sm:flex-row justify-between gap-2">
                 <span>© {{ date('Y') }} МиниМаркет. Демо-проект.</span>
-                <span>Товары, цены и заказы ненастоящие</span>
+                <span>Товары, цены и заказы ненастоящие · <a href="{{ route('admin.login') }}" class="hover:text-white">Админ-панель</a></span>
             </div>
         </div>
     </footer>

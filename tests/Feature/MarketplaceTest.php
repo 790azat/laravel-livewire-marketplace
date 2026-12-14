@@ -54,7 +54,14 @@ class MarketplaceTest extends TestCase
             ->set('promo', 'demo10')->call('applyPromo')->assertSet('appliedPromo', 'DEMO10')
             ->assertSee('−'.\App\Support\Catalog::money((int) round((5990 + 2 * 1490) * 0.1)))
             ->call('setQty', 10, 1)->call('remove', 1)
-            ->call('checkout')->assertSee('Заказ оформлен!');
+            ->call('checkout')->assertHasErrors(['name', 'phone', 'address'])
+            ->set('name', 'Иван Петров')->set('phone', '+7 900 000-00-00')->set('address', 'Москва, ул. Пушкина, 1')
+            ->call('checkout')->assertHasNoErrors()->assertSee('Заказ оформлен!')->assertSee('MM-1001');
         $this->assertSame(0, Cart::count());
+
+        $order = \App\Support\Orders::all()->first();
+        $this->assertSame('Иван Петров', $order['customer']['name']);
+        $this->assertSame('new', $order['status']);
+        $this->assertCount(1, $order['items']);
     }
 }

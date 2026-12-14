@@ -2,33 +2,64 @@
 
 namespace App\Support;
 
+use App\Support\Store\Store;
 use Illuminate\Support\Collection;
 
 /**
- * Demo product catalog kept in code, so the app needs no database
- * and runs on a read-only serverless filesystem (Vercel).
+ * Product catalog. Products and categories live in the document store
+ * (Vercel Blob in production) and fall back to the demo data below.
  */
 class Catalog
 {
-    public const CATEGORIES = [
-        'electronics' => 'Электроника',
-        'home' => 'Дом и сад',
-        'clothes' => 'Одежда',
-        'sport' => 'Спорт',
-        'books' => 'Книги',
+    /** Categories shipped with the demo, used until an admin edits them. */
+    public const DEFAULT_CATEGORIES = [
+        ['key' => 'electronics', 'name' => 'Электроника', 'icon' => '🎧'],
+        ['key' => 'home', 'name' => 'Дом и сад', 'icon' => '🪴'],
+        ['key' => 'clothes', 'name' => 'Одежда', 'icon' => '👟'],
+        ['key' => 'sport', 'name' => 'Спорт', 'icon' => '🏋️'],
+        ['key' => 'books', 'name' => 'Книги', 'icon' => '📚'],
     ];
 
-    public const CATEGORY_ICONS = [
-        'electronics' => '🎧',
-        'home' => '🪴',
-        'clothes' => '👟',
-        'sport' => '🏋️',
-        'books' => '📚',
-    ];
+    public static function categoryList(): array
+    {
+        return Store::get('categories', fn () => self::DEFAULT_CATEGORIES);
+    }
 
+    /** @return array<string, string> key => name */
+    public static function categories(): array
+    {
+        return array_column(self::categoryList(), 'name', 'key');
+    }
+
+    /** @return array<string, string> key => emoji */
+    public static function icons(): array
+    {
+        return array_column(self::categoryList(), 'icon', 'key');
+    }
+
+    /** Every product as stored, hidden ones included (for the admin panel). */
+    public static function records(): Collection
+    {
+        return collect(Store::get('products', fn () => self::defaultProducts()));
+    }
+
+    /** Products visible in the shop, with computed fields. */
     public static function all(): Collection
     {
-        return collect([
+        $categories = self::categories();
+
+        return self::records()
+            ->filter(fn ($p) => ($p['active'] ?? true) && isset($categories[$p['category']]))
+            ->map(fn (array $p) => $p + [
+                'category_name' => $categories[$p['category']],
+                'discount' => $p['old_price'] ? (int) round(100 - $p['price'] / $p['old_price'] * 100) : 0,
+            ])
+            ->values();
+    }
+
+    public static function defaultProducts(): array
+    {
+        $products = [
             ['id' => 1, 'reviews' => 1284, 'badge' => 'Хит', 'slug' => 'wireless-headphones', 'photo' => '1505740420928-5e560c06d30e', 'name' => 'Беспроводные наушники', 'category' => 'electronics', 'price' => 5990, 'old_price' => 7990, 'rating' => 4.7, 'seller' => 'TechStore', 'description' => 'Наушники с активным шумоподавлением, до 30 часов работы и быстрой зарядкой через USB-C.'],
             ['id' => 2, 'reviews' => 642, 'badge' => 'Новинка', 'slug' => 'smart-watch', 'photo' => '1523275335684-37898b6baf30', 'name' => 'Умные часы', 'category' => 'electronics', 'price' => 12490, 'old_price' => null, 'rating' => 4.5, 'seller' => 'GadgetPro', 'description' => 'Пульсометр, GPS, уведомления со смартфона и защита от воды до 50 метров.'],
             ['id' => 3, 'reviews' => 873, 'badge' => null, 'slug' => 'bluetooth-speaker', 'photo' => '1608043152269-423dbba4e7e1', 'name' => 'Bluetooth-колонка', 'category' => 'electronics', 'price' => 3490, 'old_price' => 4290, 'rating' => 4.3, 'seller' => 'TechStore', 'description' => 'Компактная колонка с мощным басом и защитой от брызг IPX6.'],
@@ -43,11 +74,15 @@ class Catalog
             ['id' => 12, 'reviews' => 403, 'badge' => null, 'slug' => 'water-bottle', 'photo' => '1602143407151-7111542de6e8', 'name' => 'Спортивная бутылка', 'category' => 'sport', 'price' => 690, 'old_price' => null, 'rating' => 4.1, 'seller' => 'FitLife', 'description' => 'Бутылка 750 мл из тритана, без BPA, с клапаном.'],
             ['id' => 13, 'reviews' => 2210, 'badge' => 'Бестселлер', 'slug' => 'clean-code', 'photo' => '1544947950-fa07a98d237f', 'name' => 'Книга «Чистый код»', 'category' => 'books', 'price' => 1290, 'old_price' => null, 'rating' => 4.9, 'seller' => 'КнигаМир', 'description' => 'Классика о том, как писать понятный и поддерживаемый код.'],
             ['id' => 14, 'reviews' => 318, 'badge' => null, 'slug' => 'laravel-book', 'photo' => '1512820790803-83ca734da794', 'name' => 'Книга «Laravel на практике»', 'category' => 'books', 'price' => 1590, 'old_price' => 1890, 'rating' => 4.6, 'seller' => 'КнигаМир', 'description' => 'Практическое руководство по созданию веб-приложений на Laravel.'],
-        ])->map(fn (array $p) => $p + [
-            'image' => "https://images.unsplash.com/photo-{$p['photo']}?w=800&h=600&fit=crop&q=80",
-            'category_name' => self::CATEGORIES[$p['category']],
-            'discount' => $p['old_price'] ? (int) round(100 - $p['price'] / $p['old_price'] * 100) : 0,
-        ]);
+        ];
+
+        return array_map(function (array $p) {
+            $p['image'] = "https://images.unsplash.com/photo-{$p['photo']}?w=800&h=600&fit=crop&q=80";
+            $p['active'] = true;
+            unset($p['photo']);
+
+            return $p;
+        }, $products);
     }
 
     /** Products whose name, description, seller or category contains the term. */
