@@ -17,7 +17,7 @@
                 <span class="grid h-14 w-14 place-items-center rounded-2xl bg-emerald-500 text-2xl">✓</span>
                 <div>
                     <div class="font-display text-2xl font-bold">Заказ оформлен!</div>
-                    <div class="mt-1 text-zinc-400">Номер заказа MM-{{ random_int(100000, 999999) }}. Это демо, поэтому заказ никуда не отправлен.</div>
+                    <div class="mt-1 text-zinc-400">Номер заказа {{ $orderNumber }}. Мы свяжемся с вами для подтверждения. Заказ уже виден в админ-панели.</div>
                 </div>
             </div>
         </div>
@@ -97,11 +97,20 @@
                     <span class="font-semibold">Итого</span>
                     <span class="text-3xl font-extrabold tracking-tight tabular-nums">{{ $money($total) }}</span>
                 </div>
-                <button wire:click="checkout" wire:loading.attr="disabled"
-                        class="mt-6 h-14 w-full rounded-2xl bg-gradient-to-r from-brand-600 via-fuchsia-600 to-rose-500 font-semibold text-white shadow-glow hover:brightness-110 transition disabled:opacity-70">
-                    <span wire:loading.remove wire:target="checkout">Оформить заказ</span>
-                    <span wire:loading wire:target="checkout">Оформляем…</span>
-                </button>
+                <form wire:submit="checkout" class="mt-6 space-y-3">
+                    <div class="text-sm font-semibold">Получатель</div>
+                    @foreach (['name' => ['Имя и фамилия', 'text', 'name'], 'phone' => ['Телефон', 'tel', 'tel'], 'address' => ['Адрес доставки', 'text', 'street-address']] as $field => [$label, $type, $auto])
+                        <div>
+                            <input wire:model="{{ $field }}" type="{{ $type }}" autocomplete="{{ $auto }}" placeholder="{{ $label }}" class="h-11 w-full rounded-xl bg-zinc-100 px-4 text-sm outline-none border border-transparent focus:bg-white focus:border-brand-400 focus:ring-4 focus:ring-brand-100 transition @error($field) border-rose-300 bg-rose-50 @enderror">
+                            @error($field) <div class="mt-1 text-xs text-rose-600">{{ $message }}</div> @enderror
+                        </div>
+                    @endforeach
+                    <button type="submit" wire:loading.attr="disabled"
+                            class="h-14 w-full rounded-2xl bg-gradient-to-r from-brand-600 via-fuchsia-600 to-rose-500 font-semibold text-white shadow-glow hover:brightness-110 transition disabled:opacity-70">
+                        <span wire:loading.remove wire:target="checkout">Оформить заказ</span>
+                        <span wire:loading wire:target="checkout">Оформляем…</span>
+                    </button>
+                </form>
                 <p class="mt-3 flex items-center justify-center gap-1.5 text-xs text-zinc-400">🔒 Безопасная оплата · данные защищены</p>
             </div>
         </div>
