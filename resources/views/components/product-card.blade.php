@@ -25,7 +25,7 @@
         <div class="flex items-center gap-1.5 text-xs text-zinc-500">
             <x-stars :rating="$product['rating']" />
             <span class="font-semibold text-zinc-700">{{ $product['rating'] }}</span>
-            <span>· {{ number_format($product['reviews'], 0, ',', ' ') }} отзывов</span>
+            <span>· {{ number_format($product['reviews'], 0, ',', ' ') }} {{ \App\Support\Catalog::plural($product['reviews'], 'отзыв', 'отзыва', 'отзывов') }}</span>
         </div>
         <a href="{{ route('product', $product['slug']) }}" wire:navigate class="mt-2 line-clamp-2 font-semibold leading-snug text-zinc-900 hover:text-brand-600 transition">{{ $product['name'] }}</a>
         <div class="mt-1 text-xs text-zinc-400">{{ $product['seller'] }}</div>

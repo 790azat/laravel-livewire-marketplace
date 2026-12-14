@@ -41,7 +41,7 @@ class ProductCatalog extends Component
     public function render()
     {
         $products = Catalog::all()
-            ->when($this->search !== '', fn ($c) => $c->filter(fn ($p) => mb_stripos($p['name'].' '.$p['description'].' '.$p['seller'], trim($this->search)) !== false))
+            ->when(trim($this->search) !== '', fn ($c) => Catalog::search($this->search))
             ->when($this->category !== '', fn ($c) => $c->where('category', $this->category))
             ->when($this->onlySale, fn ($c) => $c->whereNotNull('old_price'))
             ->when($this->maxPrice > 0, fn ($c) => $c->where('price', '<=', $this->maxPrice));
