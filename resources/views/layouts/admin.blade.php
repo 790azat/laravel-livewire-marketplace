@@ -2,10 +2,12 @@
     $nav = [
         ['admin.dashboard', 'Обзор', 'M3 12l9-9 9 9M5 10v10h5v-6h4v6h5V10'],
         ['admin.orders', 'Заказы', 'M9 5h6m-6 0a2 2 0 00-2 2v12a2 2 0 002 2h6a2 2 0 002-2V7a2 2 0 00-2-2m-6 0a2 2 0 012-2h2a2 2 0 012 2M9 12h6m-6 4h4'],
+        ['admin.chats', 'Чаты', 'M8 10h8M8 14h5M21 12a9 9 0 01-13.5 7.8L3 21l1.2-4.5A9 9 0 1121 12z'],
         ['admin.products', 'Товары', 'M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4'],
         ['admin.categories', 'Категории', 'M4 6h6v6H4zM14 6h6v6h-6zM4 16h6v4H4zM14 16h6v4h-6z'],
     ];
     $newOrders = collect(\App\Support\Orders::all())->where('status', 'new')->count();
+    $unreadChats = \App\Support\Chat::index()->where('unread', '>', 0)->count();
 @endphp
 <!DOCTYPE html>
 <html lang="ru">
@@ -33,8 +35,9 @@
                    class="group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition {{ $active ? 'bg-white/10 text-white' : 'hover:bg-white/5 hover:text-white' }}">
                     <svg class="h-5 w-5 {{ $active ? 'text-brand-400' : 'text-zinc-500 group-hover:text-zinc-300' }}" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $icon }}"/></svg>
                     {{ $label }}
-                    @if ($route === 'admin.orders' && $newOrders)
-                        <span class="ml-auto rounded-full bg-brand-600 px-2 py-0.5 text-xs font-semibold text-white">{{ $newOrders }}</span>
+                    @php($badge = ['admin.orders' => $newOrders, 'admin.chats' => $unreadChats][$route] ?? 0)
+                    @if ($badge)
+                        <span class="ml-auto rounded-full bg-brand-600 px-2 py-0.5 text-xs font-semibold text-white">{{ $badge }}</span>
                     @endif
                 </a>
             @endforeach

@@ -108,13 +108,17 @@
         </div>
     </footer>
 
+    @persist('chat')
+        <livewire:chat-widget />
+    @endpersist
+
     {{-- Toast --}}
     <div x-data="{ show: false, message: '' }"
          x-on:toast.window="message = $event.detail.message; show = true; clearTimeout(window.__t); window.__t = setTimeout(() => show = false, 2600)"
          x-show="show" x-cloak
          x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-4" x-transition:enter-end="opacity-100 translate-y-0"
          x-transition:leave="transition ease-in duration-200" x-transition:leave-end="opacity-0 translate-y-4"
-         class="fixed bottom-6 left-1/2 -translate-x-1/2 sm:left-auto sm:right-6 sm:translate-x-0 z-50">
+         class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50">
         <div class="flex items-center gap-3 rounded-2xl bg-zinc-900/95 backdrop-blur px-4 py-3 text-sm text-white shadow-2xl ring-1 ring-white/10">
             <span class="grid place-items-center h-7 w-7 rounded-full bg-emerald-500/20 text-emerald-400">
                 <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m5 13 4 4L19 7"/></svg>
