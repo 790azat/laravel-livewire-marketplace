@@ -16,7 +16,7 @@ class MarketplaceTest extends TestCase
         $this->get('/')->assertOk()->assertSee('Мини-Маркет');
         $this->get('/product/smart-watch')->assertOk()->assertSee('Умные часы');
         $this->get('/product/nope')->assertNotFound();
-        $this->get('/cart')->assertOk()->assertSee('Корзина пуста');
+        $this->get('/cart')->assertOk()->assertSee('В корзине пока пусто');
     }
 
     public function test_search_and_filters(): void
@@ -25,7 +25,9 @@ class MarketplaceTest extends TestCase
             ->set('search', 'наушники')->assertSee('Беспроводные наушники')->assertDontSee('Коврик для йоги')
             ->call('resetFilters')
             ->set('category', 'books')->assertSee('Чистый код')->assertDontSee('Худи')
-            ->set('category', '')->set('onlySale', true)->assertDontSee('Умные часы');
+            ->set('category', '')->set('onlySale', true)->assertDontSee('Умные часы')
+            ->call('resetFilters')
+            ->set('maxPrice', 1000)->assertSee('Спортивная бутылка')->assertDontSee('Худи оверсайз');
     }
 
     public function test_cart_flow(): void
@@ -37,8 +39,11 @@ class MarketplaceTest extends TestCase
 
         Livewire::test(CartPage::class)
             ->assertSee('Беспроводные наушники')
+            ->set('promo', 'nope')->call('applyPromo')->assertSet('appliedPromo', null)
+            ->set('promo', 'demo10')->call('applyPromo')->assertSet('appliedPromo', 'DEMO10')
+            ->assertSee('−'.\App\Support\Catalog::money((int) round((5990 + 2 * 1490) * 0.1)))
             ->call('setQty', 10, 1)->call('remove', 1)
-            ->call('checkout')->assertSee('Заказ оформлен');
+            ->call('checkout')->assertSee('Заказ оформлен!');
         $this->assertSame(0, Cart::count());
     }
 }
