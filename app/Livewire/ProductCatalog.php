@@ -23,6 +23,9 @@ class ProductCatalog extends Component
     #[Url(as: 'sale', except: false)]
     public bool $onlySale = false;
 
+    #[Url(as: 'max', except: 0)]
+    public int $maxPrice = 0;
+
     public function addToCart(int $id): void
     {
         Cart::add($id);
@@ -32,7 +35,7 @@ class ProductCatalog extends Component
 
     public function resetFilters(): void
     {
-        $this->reset('search', 'category', 'sort', 'onlySale');
+        $this->reset('search', 'category', 'sort', 'onlySale', 'maxPrice');
     }
 
     public function render()
@@ -40,7 +43,8 @@ class ProductCatalog extends Component
         $products = Catalog::all()
             ->when($this->search !== '', fn ($c) => $c->filter(fn ($p) => mb_stripos($p['name'].' '.$p['description'].' '.$p['seller'], trim($this->search)) !== false))
             ->when($this->category !== '', fn ($c) => $c->where('category', $this->category))
-            ->when($this->onlySale, fn ($c) => $c->whereNotNull('old_price'));
+            ->when($this->onlySale, fn ($c) => $c->whereNotNull('old_price'))
+            ->when($this->maxPrice > 0, fn ($c) => $c->where('price', '<=', $this->maxPrice));
 
         $products = match ($this->sort) {
             'cheap' => $products->sortBy('price'),
@@ -52,6 +56,10 @@ class ProductCatalog extends Component
         return view('livewire.product-catalog', [
             'products' => $products->values(),
             'categories' => Catalog::CATEGORIES,
+            'icons' => Catalog::CATEGORY_ICONS,
+            'counts' => Catalog::all()->countBy('category'),
+            'priceCeiling' => (int) (ceil(Catalog::all()->max('price') / 1000) * 1000),
+            'hasFilters' => $this->search !== '' || $this->category !== '' || $this->onlySale || $this->maxPrice > 0,
         ]);
     }
 }
