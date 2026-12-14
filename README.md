@@ -29,6 +29,22 @@ php artisan serve
 
 ## Деплой на Vercel
 
-1. Импортируйте репозиторий в Vercel.
-2. Добавьте переменную окружения `APP_KEY` (значение из `php artisan key:generate --show`).
-3. Всё остальное уже настроено в `vercel.json`.
+1. Импортируйте репозиторий в Vercel (Framework Preset: Other). Runtime `vercel-php` уже указан в `vercel.json`.
+2. Добавьте переменные окружения проекта (Settings → Environment Variables):
+
+```
+APP_KEY=base64:...            # php artisan key:generate --show
+APP_ENV=production
+APP_DEBUG=false
+APP_CONFIG_CACHE=/tmp/config.php
+APP_EVENTS_CACHE=/tmp/events.php
+APP_PACKAGES_CACHE=/tmp/packages.php
+APP_ROUTES_CACHE=/tmp/routes.php
+APP_SERVICES_CACHE=/tmp/services.php
+VIEW_COMPILED_PATH=/tmp/views
+CACHE_STORE=array
+SESSION_DRIVER=cookie
+LOG_CHANNEL=stderr
+```
+
+Файловая система функции Vercel доступна только для чтения, поэтому все кэши Laravel пишутся в `/tmp`, а сессия хранится в cookie.
